@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake Odyssey</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0c1410; overflow: hidden; }
+    body { display: flex; align-items: center; justify-content: center; }
+    /* Fit the 960x720 canvas into any window without changing its shape. */
+    canvas { width: min(100vw, 133.333vh) !important; height: auto !important;
+             aspect-ratio: 4 / 3; outline: none; touch-action: none; }
+    #status { position: absolute; color: #ffeb5a; font: 20px monospace; }
+  </style>
+</head>
+<body>
+  <div id="status">Loading...</div>
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <script>
+    var canvas = document.getElementById('canvas');
+    var Module = {
+      canvas: canvas,
+      onRuntimeInitialized: function () { document.getElementById('status').remove(); canvas.focus(); },
+      onAbort: function () { document.body.textContent = 'The game could not start in this browser.'; }
+    };
+    /* Inside an itch.io frame the page needs a click before it gets keys. */
+    canvas.addEventListener('pointerdown', function () { window.focus(); canvas.focus(); });
+    /* raylib looks at the mouse once per frame, so a very quick click (a tap on
+       a trackpad) could be missed. Hold such clicks down for 60 ms. */
+    var pressedAt = 0;
+    canvas.addEventListener('mousedown', function () { pressedAt = performance.now(); }, true);
+    window.addEventListener('mouseup', function (e) {
+      var held = performance.now() - pressedAt;
+      if (held >= 60) return;
+      e.stopImmediatePropagation();
+      setTimeout(function () { canvas.dispatchEvent(new MouseEvent('mouseup', e)); }, 60 - held);
+    }, true);
+    /* Stop the arrow keys, space and tab from scrolling or leaving the page. */
+    window.addEventListener('keydown', function (e) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) e.preventDefault();
+    });
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
