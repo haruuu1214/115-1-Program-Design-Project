@@ -1,6 +1,5 @@
 /*
- * game.h - the rules of the game. Contains no graphics, sound or keyboard code,
- * so the same rules run in the real game and in the automatic tests.
+ * game.h - the rules of the game. Contains no graphics, sound or keyboard code.
  *
  * The rest of the program:
  *   - sends turns with game_turn(),

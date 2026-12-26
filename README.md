@@ -55,8 +55,8 @@ Trap the rival so it cannot move and you earn a large bonus.
 
 ## Build and run
 
-You need Windows with [MSYS2](https://www.msys2.org/) MinGW-w64 (`gcc` and
-`mingw32-make` in the PATH). Then download **raylib 6.2** from its
+You need Windows with [MSYS2](https://www.msys2.org/) MinGW-w64
+(`mingw32-make` in the PATH). Then download **raylib 6.2** from its
 [release page](https://github.com/raysan5/raylib/releases/tag/6.2) and unpack it
 so that this folder exists:
 
@@ -68,7 +68,6 @@ deps/raylib-web/     from raylib-6.2_webassembly.zip   (include/ and lib/)
 | --- | --- |
 | `mingw32-make` | Builds the game in `build/web/` |
 | `mingw32-make run` | Builds it and serves it on <http://localhost:8000> |
-| `mingw32-make test` | Runs the automatic tests of the game rules |
 | `mingw32-make clean` | Deletes the build folder |
 
 You also need Emscripten:
@@ -116,8 +115,7 @@ config.h    all numbers worth tuning
 - **No global variables:** all state is in the `App` and `Game` structs and is
   passed by pointer.
 - **Rules without graphics:** `game.c` knows nothing about raylib. It reports
-  events ("ate apple", "lost life") that `app.c` turns into sound and particles,
-  so the tests can play hundreds of games without a window.
+  events ("ate apple", "lost life") that `app.c` turns into sound and particles.
 
 ## Division of labor
 
