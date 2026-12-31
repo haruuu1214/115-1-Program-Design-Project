@@ -9,6 +9,7 @@
 
 #include "game.h"
 #include "input.h"
+#include "leaderboard.h"
 
 typedef enum ScreenAction {
     ACTION_NONE,
@@ -16,7 +17,9 @@ typedef enum ScreenAction {
     ACTION_START,
     ACTION_CONTINUE,
     ACTION_NEW_GAME,
-    ACTION_QUIT
+    ACTION_QUIT,
+    ACTION_LEADERBOARD,
+    ACTION_BACK
 } ScreenAction;
 
 /* The two number fields on the first screen. */
@@ -33,6 +36,7 @@ ScreenAction screens_setup(SetupForm *form, const KeyList *keys);
 ScreenAction screens_level_clear(const Game *game, const KeyList *keys);
 ScreenAction screens_pause(const KeyList *keys);
 ScreenAction screens_game_end(const Game *game, const KeyList *keys);
+ScreenAction screens_leaderboard(const Leaderboard *board, int new_place, const KeyList *keys);
 
 /* Sound button in the top right corner; true if it was clicked or M pressed. */
 bool screens_sound_button(bool muted, const KeyList *keys);

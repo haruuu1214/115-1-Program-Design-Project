@@ -121,11 +121,15 @@ config.h    all numbers worth tuning
 
 | Student ID | Contribution (parts worked on) |
 | --- | --- |
-| _TODO_ | _TODO_ |
+| F74134710 | Collaborate with Claude |
 
 ## Use of AI tools
 
-_TODO_
+| Part | Who did what |
+| --- | --- |
+| Leaderboard (`leaderboard.c/.h`, its screen in `screens.c`, its use in `app.c`) | I added this part to the project myself. |
+| Others | Made by me and Claude together. Claude wrote the code from the assignment and my requests; I decided what to change or remove, reported problems and applied some of the fixes (mouse input in `app.c` and `web/shell.html`). |
+| This README | Drafted by Claude at my request. |
 
 ## Libraries
 

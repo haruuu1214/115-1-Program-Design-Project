@@ -21,6 +21,7 @@
 #include "raylib.h"
 #include "render.h"
 #include "screens.h"
+#include "leaderboard.h"
 
 #include <stdlib.h>
 
@@ -30,7 +31,8 @@ typedef enum Screen {
     SCREEN_PAUSED,
     SCREEN_LEVEL_CLEAR,
     SCREEN_GAME_END,
-    SCREEN_GOODBYE
+    SCREEN_GOODBYE,
+    SCREEN_LEADERBOARD
 } Screen;
 
 struct App {
@@ -40,6 +42,9 @@ struct App {
     Audio *audio;
     Effects effects;
     Vector2 touch_start;
+    bool swiping;
+    Leaderboard board;
+    int new_place;
 };
 
 /* ---- Life cycle ----------------------------------------------------------------------------- */
@@ -61,6 +66,9 @@ App *app_create(void)
     }
     app->form = screens_new_form();
     app->screen = SCREEN_SETUP;
+
+    leaderboard_load(&app->board);
+    app->new_place = -1;
     return app;
 }
 
@@ -94,8 +102,12 @@ static void read_swipe(App *app)
 {
     const float min_distance = 30.0f;
     Vector2 now = GetMousePosition();       /* also follows the first finger */
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) app->touch_start = now;
-    if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) return;
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        app->touch_start = now;
+        app->swiping = true;
+    }
+    if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) app->swiping = false;
+    if (!app->swiping) return;
 
     float dx = now.x - app->touch_start.x;
     float dy = now.y - app->touch_start.y;
@@ -165,6 +177,13 @@ static void show_event(App *app, Event event, BoardView view)
     }
 }
 
+static void finish_game(App *app)
+{
+    app->new_place = leaderboard_add(&app->board, app->game->score);
+    if (app->new_place >= 0) leaderboard_save(&app->board);
+    app->screen = SCREEN_GAME_END;
+}
+
 /* ---- Updating the game ------------------------------------------------------------------------------ */
 
 static void update_playing(App *app, const KeyList *keys, float dt)
@@ -182,7 +201,7 @@ static void update_playing(App *app, const KeyList *keys, float dt)
         show_event(app, app->game->events[i], view);
 
     if (app->game->status == GAME_LEVEL_CLEAR) app->screen = SCREEN_LEVEL_CLEAR;
-    else if (app->game->status != GAME_PLAYING) app->screen = SCREEN_GAME_END;
+    else if (app->game->status != GAME_PLAYING) finish_game(app);
 }
 
 /* ---- Reacting to the menus ----------------------------------------------------------------------------- */
@@ -199,6 +218,7 @@ static void handle_action(App *app, ScreenAction action)
 {
     if (action == ACTION_NONE) return;
     audio_play(app->audio, SOUND_CLICK);
+    app->swiping = false;
 
     switch (action) {
     case ACTION_START:
@@ -222,6 +242,12 @@ static void handle_action(App *app, ScreenAction action)
     case ACTION_QUIT:
         close_game(app);
         app->screen = SCREEN_GOODBYE;
+        break;
+    case ACTION_LEADERBOARD:
+        app->screen = SCREEN_LEADERBOARD;
+        break;
+    case ACTION_BACK:
+        app->screen = SCREEN_SETUP;
         break;
     default:
         break;
@@ -248,6 +274,7 @@ static ScreenAction run_screen(App *app, const KeyList *keys)
 {
     switch (app->screen) {
     case SCREEN_SETUP:       return screens_setup(&app->form, keys);
+    case SCREEN_LEADERBOARD: return screens_leaderboard(&app->board, app->new_place, keys);
     case SCREEN_PAUSED:      return screens_pause(keys);
     case SCREEN_LEVEL_CLEAR: return screens_level_clear(app->game, keys);
     case SCREEN_GAME_END:    return screens_game_end(app->game, keys);

@@ -35,7 +35,9 @@
       e.stopImmediatePropagation();
       setTimeout(function () { canvas.dispatchEvent(new MouseEvent('mouseup', e)); }, 60 - held);
     }, true);
-    /* Stop the arrow keys, space and tab from scrolling or leaving the page. */
+    window.addEventListener('mousedown', function (e) {
+      if (e.target !== canvas) { e.preventDefault(); canvas.focus(); }
+    });
     window.addEventListener('keydown', function (e) {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) e.preventDefault();
     });

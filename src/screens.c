@@ -152,8 +152,10 @@ ScreenAction screens_setup(SetupForm *form, const KeyList *keys)
     if (draw_field(form, 1, "Map length", 270)) changed = true;
 
     bool valid = screens_form_is_valid(form);
-    bool clicked = button((Rectangle){CENTER_X - 130, 350, 260, 56}, "START  (Enter)",
+    bool clicked = button((Rectangle){CENTER_X - 270, 350, 260, 56}, "START  (Enter)",
                           valid ? (Color){50, 150, 80, 255} : (Color){80, 80, 90, 255});
+    bool leaderboard = button((Rectangle){CENTER_X + 10, 350, 260, 56},
+                              "LEADERBOARD  (L)", (Color){70, 90, 150, 255});
 
     DrawRectangleRounded((Rectangle){CENTER_X - 400, 440, 800, 210}, 0.08f, 8, Fade(BLACK, 0.35f));
     DrawText("CONTROLS", CENTER_X - 370, 460, 20, GOLD);
@@ -168,7 +170,23 @@ ScreenAction screens_setup(SetupForm *form, const KeyList *keys)
     draw_legend_line(GOLD, "Golden apple: big bonus", CENTER_X + 20, 610);
 
     if (valid && (clicked || confirm_pressed(keys))) return ACTION_START;
+    if (leaderboard || input_pressed(keys, KEY_L)) return ACTION_LEADERBOARD;
     return changed ? ACTION_CLICK : ACTION_NONE;
+}
+
+ScreenAction screens_leaderboard(const Leaderboard *board, int new_place, const KeyList *keys)
+{
+    render_text_centered("LEADERBOARD", CENTER_X, 110, 50, GOLD);
+    if (board->count == 0)
+        render_text_centered("No scores yet", CENTER_X, 300, 20, RAYWHITE);
+    for (int i = 0; i < board->count; i++)
+        render_text_centered(TextFormat("%d.   %d", i + 1, board->scores[i]),
+                             CENTER_X, 220 + i * 60, 30, i == new_place ? GOLD : RAYWHITE);
+
+    bool back = button((Rectangle){CENTER_X - 130, 600, 260, 56},
+                       "BACK  (Esc)", (Color){150, 60, 70, 255});
+    if (back || input_pressed(keys, KEY_ESCAPE)) return ACTION_BACK;
+    return ACTION_NONE;
 }
 
 /* ---- Message boxes ------------------------------------------------------------------------------ */
